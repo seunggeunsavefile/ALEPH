@@ -1,0 +1,68 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>첨부파일 폭주</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101320;color:#eff4ff;font:16px/1.5 system-ui,sans-serif}main{max-width:960px;margin:auto;padding:16px}header,footer,.stats{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}h1{font-size:clamp(26px,4vw,42px);letter-spacing:-.08em;margin:0}small{color:#68ead0;letter-spacing:.15em}button,select{background:#242c42;color:#fff;border:1px solid #53617d;border-radius:7px;padding:8px 12px;font:inherit;cursor:pointer}button:focus-visible,select:focus-visible{outline:3px solid gold}.stats{margin:12px 0;font-weight:700}.arena{position:relative;background:#101c30;border:1px solid #465570;border-radius:12px;overflow:hidden}canvas{display:block;width:100%;height:min(54vh,440px);touch-action:none}.overlay{position:absolute;inset:0;display:grid;place-content:center;text-align:center;background:#101528df;padding:16px}.overlay[hidden]{display:none}h2{font-size:clamp(24px,4vw,44px);margin:0;letter-spacing:-.06em}.overlay p{margin:8px 0 18px}.primary{background:#71f2cf;color:#0f2424;border:0;font-weight:800}footer{margin-top:10px}.guide{color:#bbcbdd;font-size:15px}.gold{color:#ffd773}.red{color:#ff8299}label{white-space:nowrap}#log{max-height:180px;overflow:auto;white-space:pre-wrap;font:14px monospace}</style>
+<main><header><div><small>INBOX ARCADE</small><h1>첨부파일 폭주</h1></div><span id="best"></span></header><div class="stats"><span id="time"></span><span id="score"></span><span id="hp"></span><span id="combo"></span></div>
+<div class="arena"><canvas id="game" width="900" height="420" aria-label="좌우로 움직여 파일을 받는 게임"></canvas><div id="overlay" class="overlay"><h2 id="title"></h2><p id="desc"></p><button id="start" class="primary"></button></div></div>
+<footer><button id="pulse"></button><button id="pause">일시정지 P</button><label>낙하 속도 <select id="speed"><option value="1">표준</option><option value="1.25">빠름</option></select></label><button id="fx"></button><label>음량 <input id="volume" type="range" min="0" max="100" value="50"> <output id="level"></output></label><button id="mute"></button></footer>
+<p class="guide">← → 또는 A D로 이동 · 화면 드래그로 이동 · 스페이스로 주변 바이러스 제거<br>▤ 파일 +2 MB　<span class="gold">★ 금색 +6 MB</span>　<span class="red">× 바이러스 접촉 시 내구도 −1</span></p><details><summary>플레이 기록</summary><pre id="log"></pre></details></main>
+<script>
+const $=id=>document.getElementById(id),canvas=$('game'),g=canvas.getContext('2d'),keys=new Set(),saveKey='attachment-rush-v1';
+let history=[],effects=true;try{const v=JSON.parse(localStorage.getItem(saveKey));if(Array.isArray(v.runs))history=v.runs.filter(r=>r&&['표준','빠름'].includes(r.mode)&&['백업 성공','내구도 소진','시간 초과'].includes(r.result)&&[r.score,r.combo,r.time].every(Number.isFinite));effects=v.effects!==false}catch{}
+let volume=50, muted=false, audio, master;
+try{
+  const settings=JSON.parse(localStorage.getItem(saveKey));
+  if(Number.isInteger(settings?.volume)&&settings.volume>=0&&settings.volume<=100)volume=settings.volume;
+  muted=settings?.muted===true;
+}catch{}
+function updateAudio(){
+  $('volume').value=volume;
+  $('level').textContent=volume+'%';
+  $('mute').textContent=muted?'음소거 해제':'음소거';
+  $('mute').setAttribute('aria-pressed',String(muted));
+  if(master)master.gain.value=muted?0:volume/100;
+}
+function unlockAudio(){
+  try{
+    if(!audio){audio=new AudioContext();master=audio.createGain();master.connect(audio.destination);updateAudio()}
+    if(audio.state==='suspended')audio.resume().catch(()=>{});
+  }catch{}
+}
+function pickupSound(kind){
+  if(!master||muted||volume===0||audio.state!=='running')return;
+  const notes=kind==='gold'?[784,1047]:[659];
+  notes.forEach((hz,index)=>{
+    const oscillator=audio.createOscillator(), envelope=audio.createGain();
+    const at=audio.currentTime+index*.075;
+    oscillator.frequency.value=hz;
+    envelope.gain.setValueAtTime(0,at);
+    envelope.gain.linearRampToValueAtTime(.2,at+.008);
+    envelope.gain.exponentialRampToValueAtTime(.001,at+.12);
+    oscillator.connect(envelope).connect(master);
+    oscillator.onended=()=>{oscillator.disconnect();envelope.disconnect()};
+    oscillator.start(at);oscillator.stop(at+.125);
+  });
+}
+$('volume').oninput=e=>{volume=Number(e.target.value);muted=false;updateAudio();persist()};
+$('mute').onclick=()=>{muted=!muted;updateAudio();persist()};
+updateAudio();
+function persist(){try{localStorage.setItem(saveKey,JSON.stringify({recordVersion:2,runs:history,effects,volume,muted}))}catch{}}
+try{
+  const saved=JSON.parse(localStorage.getItem(saveKey));
+  if(saved && saved.recordVersion!==2){history=[];persist()}
+}catch{}
+let state='ready',x=450,target=null,t=0,spawnAt=.25,wave=0,items=[],score=0,hp=3,combo=0,peak=0,cool=0,ring=0,immune=0,seed=142,prev=0,feedback='',flash=0;
+const playerY=375;
+function random(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296}
+function records(){const mode=$('speed').selectedIndex?'빠름':'표준',same=history.filter(r=>r.mode===mode);$('best').textContent='최고 연속 수집 '+same.reduce((a,r)=>Math.max(a,r.combo),0)+'개';$('log').textContent=history.map((r,i)=>(i+1)+'판 · '+r.mode+' · '+r.score+' MB · '+r.time+'초 · '+r.result).reverse().join('\n')||'한 판을 마치면 여기에 기록돼요.'}
+function hud(){$('time').textContent=Math.max(0,30-t).toFixed(1)+' 초';$('score').textContent=score+' / 40 MB';$('hp').textContent='내구도 '+hp+'/3';$('combo').textContent='연속 '+combo;$('pulse').textContent=cool>0?'펄스 충전 '+cool.toFixed(1)+'초':'방화벽 펄스 ␣';$('fx').textContent='화면 효과 '+(effects?'켜짐':'줄임')}
+function panel(title,desc,label){$('overlay').hidden=false;$('title').textContent=title;$('desc').textContent=desc;$('start').textContent=label}
+function start(){unlockAudio();keys.clear();target=null;x=450;t=0;spawnAt=.25;wave=0;items=[];score=combo=peak=cool=ring=immune=flash=0;hp=3;seed=142;state='play';$('speed').disabled=true;$('overlay').hidden=true;$('start').blur();hud()}
+function finish(result){state='end';$('speed').disabled=false;history.push({mode:$('speed').selectedIndex?'빠름':'표준',result,score,combo:peak,time:+t.toFixed(1)});persist();records();panel(result,score+' MB 복구 · 최고 연속 '+peak+'개 · '+t.toFixed(1)+'초','다시 도전')}
+function toggle(){if(state==='play'){state='paused';keys.clear();target=null;panel('일시정지','재개하면 멈춘 위치부터 이어져요.','재개')}else if(state==='paused'){state='play';$('overlay').hidden=true}}
+function pulse(){if(state!=='play'||cool>0)return;cool=3.5;ring=.32;items=items.filter(i=>i.kind!=='bad'||Math.hypot(i.x-x,i.y-playerY)>155)}
+function spawn(){const px=65+random()*770,gold=wave%4===2;items.push({x:px,y:-15,kind:gold?'gold':'file'});items.push({x:gold?px+(px>450?-46:46):40+random()*820,y:-37,kind:'bad'});wave++;spawnAt+=Math.max(.55,.89-t*.009)}
+function step(dt){t=Math.min(30,t+dt);cool=Math.max(0,cool-dt);immune=Math.max(0,immune-dt);ring=Math.max(0,ring-dt);flash=Math.max(0,flash-dt);const dir=Number(keys.has('ArrowRight')||keys.has('KeyD'))-Number(keys.has('ArrowLeft')||keys.has('KeyA'));x=Math.max(23,Math.min(877,x+(target===null?dir*550*dt:Math.sign(target-x)*Math.min(Math.abs(target-x),550*dt))));if(t>=spawnAt)spawn();const remaining=[];for(const i of items){i.y+=(146+t*1.7)*Number($('speed').value)*dt;if(Math.abs(i.y-playerY)<20&&Math.abs(i.x-x)<31){if(i.kind==='bad'){if(!immune){hp--;combo=0;immune=.9;feedback='내구도 −1';flash=.55}}else{const n=i.kind==='gold'?6:2;score+=n;pickupSound(i.kind);peak=Math.max(peak,++combo);feedback='+'+n+' MB';flash=.55}}else if(i.y<440)remaining.push(i);else if(i.kind!=='bad')combo=0}items=remaining;if(!hp)finish('내구도 소진');else if(score>=40)finish('백업 성공');else if(t>=30)finish('시간 초과');hud()}
+function paint(){g.clearRect(0,0,900,420);g.strokeStyle='#273951';g.lineWidth=1;for(let a=0;a<900;a+=60){g.beginPath();g.moveTo(a,0);g.lineTo(a,420);g.stroke()}for(let a=effects?(t*36)%40:0;a<420;a+=40){g.beginPath();g.moveTo(0,a);g.lineTo(900,a);g.stroke()}g.textAlign='center';for(const i of items){const bad=i.kind==='bad',gold=i.kind==='gold';g.save();g.translate(i.x,i.y);g.fillStyle=bad?'#f56c8f':gold?'#ffd46f':'#72eed3';if(bad){g.rotate(Math.PI/4);g.fillRect(-13,-13,26,26);g.rotate(-Math.PI/4)}else{g.fillRect(-13,-16,26,32)}g.font='bold 20px system-ui';g.fillStyle='#121b2b';g.fillText(bad?'×':gold?'★':'≡',0,7);g.restore()}if(ring&&effects){g.strokeStyle='#92f5ff';g.lineWidth=3;g.beginPath();g.arc(x,playerY,155*(1-ring/.32),0,7);g.stroke()}g.fillStyle=immune?'#ffa0b0':'#aafce6';g.beginPath();g.moveTo(x-26,playerY-10);g.lineTo(x-18,playerY+12);g.lineTo(x+18,playerY+12);g.lineTo(x+26,playerY-10);g.lineTo(x+13,playerY+1);g.lineTo(x-13,playerY+1);g.closePath();g.fill();if(flash){g.font='bold 16px system-ui';g.fillText(feedback,x,playerY-27)}}
+function frame(now){if(state==='play')step(Math.min((now-prev)/1000,.05));prev=now;paint();requestAnimationFrame(frame)}
+$('start').onclick=()=>state==='paused'?toggle():start();$('pause').onclick=toggle;$('pulse').onclick=pulse;$('speed').onchange=records;$('fx').onclick=()=>{effects=!effects;persist();hud()};onkeydown=e=>{if(['SELECT','INPUT'].includes(e.target.tagName)||e.ctrlKey||e.metaKey||e.altKey)return;if(e.code==='KeyP'&&!e.repeat)toggle();if(state!=='play')return;if(['ArrowLeft','ArrowRight','KeyA','KeyD','Space'].includes(e.code)){e.preventDefault();target=null;keys.add(e.code);if(e.code==='Space'&&!e.repeat)pulse()}};onkeyup=e=>keys.delete(e.code);onblur=()=>{if(state==='play')toggle()};document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='play')toggle()});function drag(e){const r=canvas.getBoundingClientRect();target=(e.clientX-r.left)*900/r.width}canvas.onpointerdown=e=>{if(state==='play'){canvas.setPointerCapture(e.pointerId);drag(e)}};canvas.onpointermove=e=>{if(canvas.hasPointerCapture(e.pointerId))drag(e)};records();hud();panel('백업 드라이브 대기 중','30초 안에 40 MB를 복구하세요. 내구도는 3칸이에요.','게임 시작');requestAnimationFrame(frame)
+</script></html>
