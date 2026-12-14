@@ -1,0 +1,71 @@
+{
+  "records": [
+    {
+      "signal_id": "seoul-temperature-2m",
+      "normalized_value": 6,
+      "unit": "°C",
+      "source_name": "Open-Meteo",
+      "source_url": "https://api.open-meteo.com/v1/forecast?latitude=37.5665&longitude=126.978&current=temperature_2m&temperature_unit=celsius&timeformat=unixtime",
+      "source_time": "2026-12-14T07:30:00.000Z",
+      "fetched_at": "2026-12-14T07:40:13.216Z",
+      "record_timezone": "Asia/Seoul",
+      "record_date": "2026-12-14",
+      "id": "seoul-temperature-2m:2026-12-14",
+      "source_observed_at": "2026-12-14T07:30:00.000Z",
+      "raw": {
+        "latitude": 37.55,
+        "longitude": 127,
+        "generationtime_ms": 0.03135204315185547,
+        "utc_offset_seconds": 0,
+        "timezone": "GMT",
+        "timezone_abbreviation": "GMT",
+        "elevation": 34,
+        "current_units": {
+          "time": "unixtime",
+          "interval": "seconds",
+          "temperature_2m": "°C"
+        },
+        "current": {
+          "time": 1797233400,
+          "interval": 900,
+          "temperature_2m": 6
+        }
+      }
+    }
+  ],
+  "last_good": {
+    "signal_id": "seoul-temperature-2m",
+    "normalized_value": 6,
+    "unit": "°C",
+    "source_name": "Open-Meteo",
+    "source_url": "https://api.open-meteo.com/v1/forecast?latitude=37.5665&longitude=126.978&current=temperature_2m&temperature_unit=celsius&timeformat=unixtime",
+    "source_time": "2026-12-14T07:30:00.000Z",
+    "fetched_at": "2026-12-14T07:40:13.216Z",
+    "record_timezone": "Asia/Seoul",
+    "record_date": "2026-12-14",
+    "id": "seoul-temperature-2m:2026-12-14",
+    "source_observed_at": "2026-12-14T07:30:00.000Z",
+    "raw": {
+      "latitude": 37.55,
+      "longitude": 127,
+      "generationtime_ms": 0.03135204315185547,
+      "utc_offset_seconds": 0,
+      "timezone": "GMT",
+      "timezone_abbreviation": "GMT",
+      "elevation": 34,
+      "current_units": {
+        "time": "unixtime",
+        "interval": "seconds",
+        "temperature_2m": "°C"
+      },
+      "current": {
+        "time": 1797233400,
+        "interval": 900,
+        "temperature_2m": 6
+      }
+    }
+  },
+  "freshness": "fresh",
+  "error_code": "none",
+  "last_attempt": "2026-12-14T07:40:13.216Z"
+}
