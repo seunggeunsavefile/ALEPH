@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>서울 기온 모니터</title>
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <main>
+    <header class="masthead">
+      <span class="brand"><span class="brand-mark" aria-hidden="true">◉</span> 서울 기온 모니터</span>
+      <span class="timezone">KST <span>Asia/Seoul</span></span>
+    </header>
+    <section class="intro" aria-labelledby="heading">
+      <div>
+        <h1 id="heading">서울의 현재 기온</h1>
+        <p>Open-Meteo의 지상 2 m 기온 모델값을 날짜별로 기록합니다.</p>
+      </div>
+      <button id="refresh" class="primary" type="button">↻ <span>조회하고 저장</span></button>
+    </section>
+    <p id="request-message" class="notice" role="status" hidden></p>
+
+    <section class="summary" aria-label="기온 요약">
+      <article class="temperature">
+        <div class="card-heading"><h2>최근 조회 기온</h2><span id="live-status" class="pill">조회 대기</span></div>
+        <p class="reading"><strong id="live-value">—</strong> <span>°C</span></p>
+        <p id="live-detail" class="detail" aria-live="polite">조회하고 저장을 누르면 현재 기온을 가져옵니다.</p>
+        <dl>
+          <div><dt>출처</dt><dd><a id="source" target="_blank" rel="noopener">Open-Meteo ↗</a></dd></div>
+          <div><dt>출처 시각</dt><dd id="source-time">—</dd></div>
+          <div><dt>조회 시각</dt><dd id="fetch-time">—</dd></div>
+        </dl>
+      </article>
+      <article class="change">
+        <h2>전일 대비</h2>
+        <p class="reading"><strong id="live-delta">—</strong> <span>°C</span></p>
+        <p id="live-comparison" class="detail">서로 다른 KST 날짜의 기록 두 건이 필요합니다.</p>
+        <p class="formula">최근 저장값 − 직전 날짜의 저장값</p>
+      </article>
+    </section>
+
+    <section class="history" aria-labelledby="history-heading">
+      <div class="card-heading"><h2 id="history-heading">일별 기록</h2><span id="record-count" class="pill">0건</span></div>
+      <div class="scroll">
+        <table>
+          <thead><tr><th scope="col">기록 날짜</th><th scope="col">기온</th><th scope="col">출처 시각</th><th scope="col">조회 시각</th><th scope="col">출처</th></tr></thead>
+          <tbody id="record-rows"><tr><td colspan="5">아직 저장된 실제 기록이 없습니다.</td></tr></tbody>
+        </table>
+      </div>
+      <details id="raw-box" hidden>
+        <summary>최근 원본 응답과 일별 저장값 확인</summary>
+        <pre id="raw-data"></pre>
+      </details>
+    </section>
+
+    <section class="lab" aria-labelledby="lab-heading">
+      <div class="card-heading"><h2 id="lab-heading">합성 테스트</h2><span class="pill">실제 기록과 분리</span></div>
+      <p>제공된 ALEPH T04 fixture로 일별 저장, 외부 데이터 오류, 복구를 확인합니다.</p>
+      <div class="actions">
+        <button type="button" id="baseline">1일차 준비</button>
+        <button type="button" id="next-day">2일차 정상 조회</button>
+        <button type="button" id="reset">초기화</button>
+      </div>
+      <label class="failure-label" for="failure-kind">실패 유형</label>
+      <div class="actions">
+        <select id="failure-kind">
+          <option value="T04-TIMEOUT">응답 지연</option>
+          <option value="T04-AUTH-401">접근 거부 (401)</option>
+          <option value="T04-RATE-429">호출 제한 (429)</option>
+          <option value="T04-OFFLINE">오프라인</option>
+          <option value="T04-SCHEMA-BREAK">응답 형식 변경</option>
+        </select>
+        <button type="button" id="simulate">실패 재현</button>
+        <button type="button" id="recover" class="primary" hidden>다시 시도 · 2일차 복구</button>
+      </div>
+      <div class="lab-result" aria-live="polite">
+        <div class="card-heading"><strong id="test-status">재생 대기</strong><code id="test-code">—</code></div>
+        <p id="test-detail">1일차 준비를 누르면 같은 날짜에 세 번 저장을 시도합니다.</p>
+        <p id="test-values">저장 0건</p>
+        <ol id="test-steps" hidden></ol>
+      </div>
+      <p class="credit">자료 출처 · ALEPH T04 공개 합성 fixture, 원본 그대로</p>
+    </section>
+  </main>
+</body>
+</html>

@@ -1,0 +1,9 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "outputDirectory": "public",
+  "git": { "deploymentEnabled": { "t04-records": false } },
+  "functions": {
+    "api/live.mjs": { "maxDuration": 60 }
+  }
+}

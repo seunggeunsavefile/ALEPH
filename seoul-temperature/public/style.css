@@ -1,0 +1,67 @@
+:root {
+  color-scheme: light;
+  --ink: #122941;
+  --muted: #4b6379;
+  --line: #d6e2eb;
+  --accent: #0b6567;
+  font-family: "Malgun Gothic", "Apple SD Gothic Neo", system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+body { margin: 0; color: var(--ink); background: #f2f6fa; line-height: 1.55; }
+main { max-width: 1112px; margin: auto; padding: 0 32px 60px; }
+.masthead, .intro, .card-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.masthead { min-height: 69px; border-bottom: 1px solid var(--line); }
+.brand { font-size: .96rem; font-weight: 800; }
+.brand-mark { color: var(--accent); margin-right: 5px; }
+.timezone { color: var(--accent); font: 700 .8rem ui-monospace, monospace; white-space: nowrap; }
+.timezone span { color: var(--muted); font-weight: 400; margin-left: 5px; }
+.intro { margin: 35px 0 24px; }
+h1, h2, p, dl, dd { margin: 0; }
+h1 { font-size: clamp(1.85rem, 4vw, 2.8rem); letter-spacing: -.07em; }
+h2 { font-size: 1rem; letter-spacing: -.025em; }
+.intro p, .detail, .lab > p { color: var(--muted); margin-top: 7px; }
+button, select { font: inherit; font-size: .89rem; }
+button, select { border: 1px solid #abc1d2; border-radius: 8px; padding: 8px 13px; background: #fff; color: var(--ink); }
+button { cursor: pointer; font-weight: 700; }
+button:hover { background: #e7f1f8; }
+button:disabled { opacity: .55; cursor: wait; }
+.primary { color: white; background: #0b6567; border-color: #0b6567; }
+.primary:hover { background: #084e50; }
+.intro .primary { padding: 11px 17px; flex-shrink: 0; }
+button:focus-visible, select:focus-visible, a:focus-visible, summary:focus-visible { outline: 3px solid #009dba; outline-offset: 3px; }
+.summary { display: grid; grid-template-columns: 1.65fr 1fr; gap: 16px; }
+article, .history, .lab { border: 1px solid var(--line); border-radius: 16px; padding: 22px 25px; background: white; }
+.temperature { background: linear-gradient(127deg, #122d48, #1c526d); color: white; border-color: transparent; }
+.temperature a, .temperature .detail, .temperature dt { color: #d1e8f4; }
+.pill { background: #e8eff6; color: #31536a; padding: 4px 9px; border-radius: 999px; font-size: .75rem; font-weight: 700; white-space: nowrap; }
+.pill[data-status="fresh"] { background: #d6f1e7; color: #075d4d; }
+.pill[data-status="stale"] { background: #ffedcb; color: #6f4000; }
+.reading { font-variant-numeric: tabular-nums; margin: 11px 0 3px; }
+.reading strong { font-size: clamp(3.25rem, 7vw, 5.25rem); line-height: 1.12; letter-spacing: -.07em; }
+.reading span { font-size: 1.35rem; font-weight: 700; opacity: .83; }
+dl { border-top: 1px solid #ffffff3d; margin-top: 20px; padding-top: 14px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+dt, .formula, .credit { font-size: .8rem; }
+dd { font-size: .85rem; font-weight: 700; margin-top: 4px; }
+.formula { color: var(--muted); border-top: 1px solid var(--line); padding-top: 14px; margin-top: 20px; }
+.history, .lab { margin-top: 16px; }
+.history .card-heading { margin-bottom: 12px; }
+.scroll { overflow: auto; }
+table { border-collapse: collapse; width: 100%; text-align: left; white-space: nowrap; font-size: .87rem; }
+th, td { padding: 10px 12px; border-bottom: 1px solid #e7edf2; }
+th { background: #f2f6fa; color: var(--muted); font-size: .8rem; }
+a { color: var(--accent); text-underline-offset: .2em; }
+details { margin-top: 14px; color: var(--muted); font-size: .85rem; }
+summary { cursor: pointer; }
+pre { overflow: auto; max-height: 350px; padding: 14px; background: #f2f6fa; }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.failure-label { display: block; margin-top: 13px; font-size: .83rem; color: var(--muted); font-weight: 700; }
+.lab-result { background: #f2f6fa; border: 1px solid var(--line); border-radius: 10px; padding: 12px 15px; margin-top: 15px; }
+.lab-result p, .lab-result li { font-size: .88rem; margin-top: 4px; }
+.lab-result ol { margin-bottom: 2px; padding-left: 23px; }
+.notice { background: #ffedcb; color: #6f4000; margin: 0 0 12px; padding: 10px 14px; border-radius: 8px; }
+@media (max-width: 680px) {
+  main { padding-inline: 16px; }
+  .intro { align-items: flex-start; flex-direction: column; margin-top: 23px; }
+  .summary { grid-template-columns: 1fr; }
+  article, .history, .lab { padding: 17px; }
+}
