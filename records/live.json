@@ -7,7 +7,7 @@
       "source_name": "Open-Meteo",
       "source_url": "https://api.open-meteo.com/v1/forecast?latitude=37.5665&longitude=126.978&current=temperature_2m&temperature_unit=celsius&timeformat=unixtime",
       "source_time": "2026-12-14T07:30:00.000Z",
-      "fetched_at": "2026-12-14T07:40:13.216Z",
+      "fetched_at": "2026-12-14T07:40:59.992Z",
       "record_timezone": "Asia/Seoul",
       "record_date": "2026-12-14",
       "id": "seoul-temperature-2m:2026-12-14",
@@ -15,7 +15,7 @@
       "raw": {
         "latitude": 37.55,
         "longitude": 127,
-        "generationtime_ms": 0.03135204315185547,
+        "generationtime_ms": 0.03445148468017578,
         "utc_offset_seconds": 0,
         "timezone": "GMT",
         "timezone_abbreviation": "GMT",
@@ -40,7 +40,7 @@
     "source_name": "Open-Meteo",
     "source_url": "https://api.open-meteo.com/v1/forecast?latitude=37.5665&longitude=126.978&current=temperature_2m&temperature_unit=celsius&timeformat=unixtime",
     "source_time": "2026-12-14T07:30:00.000Z",
-    "fetched_at": "2026-12-14T07:40:13.216Z",
+    "fetched_at": "2026-12-14T07:40:59.992Z",
     "record_timezone": "Asia/Seoul",
     "record_date": "2026-12-14",
     "id": "seoul-temperature-2m:2026-12-14",
@@ -48,7 +48,7 @@
     "raw": {
       "latitude": 37.55,
       "longitude": 127,
-      "generationtime_ms": 0.03135204315185547,
+      "generationtime_ms": 0.03445148468017578,
       "utc_offset_seconds": 0,
       "timezone": "GMT",
       "timezone_abbreviation": "GMT",
@@ -67,5 +67,5 @@
   },
   "freshness": "fresh",
   "error_code": "none",
-  "last_attempt": "2026-12-14T07:40:13.216Z"
+  "last_attempt": "2026-12-14T07:40:59.992Z"
 }
